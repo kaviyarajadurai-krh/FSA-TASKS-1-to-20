@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Recruiter Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <div class="main-grid">
+    <!-- Sidebar -->
+    <aside>
+      <div class="profile-card mb-4">
+        <div class="profile-card-banner" style="background: linear-gradient(135deg, #063970, #0A66C2);"></div>
+        <div class="profile-card-body">
+          <div class="profile-avatar" th:text="${#strings.substring(user.fullName,0,1)}">R</div>
+          <div class="profile-name" th:text="${user.fullName}">Recruiter</div>
+          <div class="profile-headline" th:text="${user.companyName ?: 'Add your company'}">Company</div>
+          <a th:href="@{/recruiter/profile}" class="btn btn-outline btn-sm btn-full mb-3">Edit Profile</a>
+          <div class="profile-stats">
+            <div class="profile-stat-row">
+              <span class="profile-stat-label">Active jobs</span>
+              <span class="profile-stat-value" th:text="${totalJobs}">0</span>
+            </div>
+            <div class="profile-stat-row">
+              <span class="profile-stat-label">Total applicants</span>
+              <span class="profile-stat-value" th:text="${totalApplications}">0</span>
+            </div>
+            <div class="profile-stat-row">
+              <span class="profile-stat-label">Mentor sessions</span>
+              <span class="profile-stat-value" th:text="${mentorSessions}">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-0">
+          <ul class="sidebar-nav">
+            <li><a th:href="@{/recruiter/dashboard}" class="active"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a th:href="@{/recruiter/jobs}"><span class="nav-icon">📋</span> Manage Jobs</a></li>
+            <li><a th:href="@{/recruiter/mentorship}"><span class="nav-icon">🎓</span> Mentorship</a></li>
+            <li><a th:href="@{/recruiter/profile}"><span class="nav-icon">👤</span> Profile</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- Stats -->
+      <div class="stat-cards stagger-children">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-blue">📋</div>
+          <div class="stat-number" th:text="${totalJobs}">0</div>
+          <div class="stat-label">Active Job Posts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-green">👥</div>
+          <div class="stat-number" th:text="${totalApplications}">0</div>
+          <div class="stat-label">Total Applicants</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-orange">⏳</div>
+          <div class="stat-number" th:text="${pendingApplications}">0</div>
+          <div class="stat-label">Pending Review</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-blue">🎓</div>
+          <div class="stat-number" th:text="${mentorSessions}">0</div>
+          <div class="stat-label">Mentor Sessions</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
+        <a th:href="@{/recruiter/jobs/new}" class="btn btn-primary">
+          ➕ Post New Job
+        </a>
+        <a th:href="@{/recruiter/mentorship}" class="btn btn-outline">
+          🎓 Manage Mentorship
+        </a>
+      </div>
+
+      <!-- My Jobs Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>My Job Postings</h3>
+          <a th:href="@{/recruiter/jobs}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div th:if="${myJobs.isEmpty()}" class="empty-state">
+          <div class="empty-icon">📝</div>
+          <h4>No jobs posted yet</h4>
+          <p>Create your first job posting to start receiving applications.</p>
+          <a th:href="@{/recruiter/jobs/new}" class="btn btn-primary">Post First Job</a>
+        </div>
+        <div th:if="${!myJobs.isEmpty()}" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Job Title</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Applicants</th>
+                <th>Posted</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="job, iter : ${myJobs}" th:if="${iter.index < 5}">
+                <td style="font-weight:600;" th:text="${job.title}">Title</td>
+                <td><span th:replace="~{shared/fragments :: companyBadge(${job.companyType})}"></span></td>
+                <td class="text-muted" th:text="${job.location}">Location</td>
+                <td>
+                  <span class="badge badge-primary"
+                        th:text="${job.applications?.size() ?: 0} + ' applied'"></span>
+                </td>
+                <td class="text-muted" th:text="${#temporals.format(job.postedAt,'dd MMM')}">Date</td>
+                <td>
+                  <a th:href="@{/recruiter/jobs/{id}/applicants(id=${job.id})}"
+                     class="btn btn-outline btn-sm">View</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

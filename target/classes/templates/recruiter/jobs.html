@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Manage Jobs')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <div class="main-grid">
+    <aside>
+      <div class="card">
+        <div class="card-body p-0">
+          <ul class="sidebar-nav">
+            <li><a th:href="@{/recruiter/dashboard}"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a th:href="@{/recruiter/jobs}" class="active"><span class="nav-icon">📋</span> Manage Jobs</a></li>
+            <li><a th:href="@{/recruiter/mentorship}"><span class="nav-icon">🎓</span> Mentorship</a></li>
+            <li><a th:href="@{/recruiter/profile}"><span class="nav-icon">👤</span> Profile</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+          <h2 class="section-title" style="margin-bottom:0;">My Jobs</h2>
+          <p class="text-muted" th:text="${jobs.size()} + ' total postings'"></p>
+        </div>
+        <a th:href="@{/recruiter/jobs/new}" class="btn btn-primary">➕ Post New Job</a>
+      </div>
+
+      <div th:if="${jobs.isEmpty()}" class="empty-state card">
+        <div class="empty-icon">📝</div>
+        <h4>No jobs posted yet</h4>
+        <p>Start attracting candidates by posting your first job.</p>
+        <a th:href="@{/recruiter/jobs/new}" class="btn btn-primary">Post First Job</a>
+      </div>
+
+      <div th:if="${!jobs.isEmpty()}"
+           style="display:flex; flex-direction:column; gap:12px;" class="stagger-children">
+        <div th:each="job : ${jobs}" class="card">
+          <div class="card-body">
+            <div style="display:flex; gap:14px; align-items:flex-start;">
+              <div class="company-logo" th:text="${#strings.substring(job.companyName,0,1)}">A</div>
+              <div style="flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                  <div>
+                    <div style="font-weight:700; font-size:17px; margin-bottom:2px;" th:text="${job.title}">Title</div>
+                    <div class="text-muted" th:text="${job.companyName}">Company</div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <span th:replace="~{shared/fragments :: companyBadge(${job.companyType})}"></span>
+                    <span th:if="${job.active}" class="badge badge-success">● Active</span>
+                    <span th:if="${!job.active}" class="badge badge-danger">● Inactive</span>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;">
+                  <span class="badge badge-neutral">📍 <span th:text="${job.location}"></span></span>
+                  <span th:if="${job.salaryRange != null}" class="badge badge-neutral">💰 <span th:text="${job.salaryRange}"></span></span>
+                  <span th:if="${job.experienceRequired != null}" class="badge badge-neutral">⭐ <span th:text="${job.experienceRequired} + '+ yrs'"></span></span>
+                  <span class="badge badge-primary">👥 <span th:text="${job.applications?.size() ?: 0}"></span> applicants</span>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                  <a th:href="@{/recruiter/jobs/{id}/applicants(id=${job.id})}" class="btn btn-primary btn-sm">👥 View Applicants</a>
+                  <a th:href="@{/recruiter/jobs/{id}/edit(id=${job.id})}" class="btn btn-outline btn-sm">✏️ Edit</a>
+                  <form th:action="@{/recruiter/jobs/{id}/delete(id=${job.id})}" method="post"
+                        onsubmit="return confirm('Remove this job posting?')">
+                    <button type="submit" class="btn btn-danger btn-sm">🗑 Remove</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

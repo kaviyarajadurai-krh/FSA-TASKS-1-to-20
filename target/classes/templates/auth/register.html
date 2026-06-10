@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Register')}"></head>
+<body style="background: linear-gradient(135deg, #063970 0%, #0A66C2 60%, #1da1f2 100%); min-height: 100vh; display: flex; flex-direction: column;">
+
+<style>
+  .auth-page { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+  .register-box {
+    background: white;
+    border-radius: 20px;
+    padding: 48px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: fadeInUp 0.5s ease;
+  }
+  .reg-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+  .reg-brand .logo { width: 44px; height: 44px; background: #0A66C2; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 900; }
+  .reg-brand h2 { font-size: 22px; font-weight: 800; color: #0D1B25; margin: 0; }
+  .reg-title { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+  .reg-sub { font-size: 14px; color: #56687A; margin-bottom: 28px; }
+  .role-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .role-option { display: none; }
+  .role-option + label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px;
+    border: 2px solid #E4E6EB;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: #56687A;
+    transition: all 0.2s;
+  }
+  .role-option + label .role-emoji { font-size: 28px; }
+  .role-option:checked + label {
+    border-color: #0A66C2;
+    background: #EAF0F8;
+    color: #0A66C2;
+  }
+  .company-field { display: none; }
+  .login-link { text-align: center; margin-top: 20px; font-size: 14px; color: #56687A; }
+  .login-link a { color: #0A66C2; font-weight: 600; }
+  .error-msg { color: #CC1016; font-size: 12px; margin-top: 4px; }
+</style>
+
+<div class="auth-page">
+  <div class="register-box">
+    <div class="reg-brand">
+      <div class="logo">JP</div>
+      <h2>JobPortal</h2>
+    </div>
+
+    <p class="reg-title">Create your account</p>
+    <p class="reg-sub">Join thousands of professionals building their careers</p>
+
+    <div th:replace="~{shared/fragments :: flash}"></div>
+
+    <form th:action="@{/auth/register}" th:object="${registerDto}" method="post" id="registerForm">
+
+      <!-- Role Selection -->
+      <div class="form-group">
+        <label class="form-label">I am a...</label>
+        <div class="role-toggle">
+          <input type="radio" name="role" id="role-seeker" class="role-option" value="ROLE_JOB_SEEKER" checked />
+          <label for="role-seeker">
+            <span class="role-emoji">👤</span>
+            Job Seeker
+          </label>
+          <input type="radio" name="role" id="role-recruiter" class="role-option" value="ROLE_RECRUITER" />
+          <label for="role-recruiter">
+            <span class="role-emoji">🏢</span>
+            Recruiter
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" th:field="*{fullName}" class="form-control" placeholder="John Doe" />
+        <div class="error-msg" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" th:field="*{email}" class="form-control" placeholder="you@example.com" />
+        <div class="error-msg" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        <div class="error-msg" th:if="${emailError}" th:text="${emailError}"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" th:field="*{password}" class="form-control" placeholder="Min. 6 characters" />
+        <div class="error-msg" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input type="text" th:field="*{location}" class="form-control" placeholder="e.g. Bangalore, India" />
+      </div>
+
+      <!-- Company Name (Recruiter only) -->
+      <div class="form-group company-field" id="companyField">
+        <label class="form-label">Company Name</label>
+        <input type="text" th:field="*{companyName}" class="form-control" placeholder="e.g. Acme Technologies" />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg" style="border-radius: 10px;">
+        Create Account →
+      </button>
+    </form>
+
+    <div class="login-link">
+      Already have an account? <a th:href="@{/auth/login}">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const seekerRadio = document.getElementById('role-seeker');
+  const recruiterRadio = document.getElementById('role-recruiter');
+  const companyField = document.getElementById('companyField');
+
+  function toggleCompany() {
+    companyField.style.display = recruiterRadio.checked ? 'block' : 'none';
+  }
+
+  seekerRadio.addEventListener('change', toggleCompany);
+  recruiterRadio.addEventListener('change', toggleCompany);
+  toggleCompany();
+</script>
+
+</body>
+</html>

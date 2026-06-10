@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('My Profile')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <div class="main-grid">
+    <aside>
+      <div class="card">
+        <div class="card-body p-0">
+          <ul class="sidebar-nav">
+            <li><a th:href="@{/seeker/dashboard}"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a th:href="@{/seeker/jobs}"><span class="nav-icon">💼</span> Browse Jobs</a></li>
+            <li><a th:href="@{/seeker/applications}"><span class="nav-icon">📄</span> My Applications</a></li>
+            <li><a th:href="@{/seeker/mentorship}"><span class="nav-icon">🎓</span> Mentorship</a></li>
+            <li><a th:href="@{/seeker/profile}" class="active"><span class="nav-icon">👤</span> Profile</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- Profile Header -->
+      <div class="card mb-4">
+        <div class="profile-card-banner"></div>
+        <div class="card-body" style="padding-top:0;">
+          <div style="display:flex; align-items:flex-end; gap:16px; margin-top:-34px; margin-bottom:16px; flex-wrap:wrap;">
+            <div class="profile-avatar" style="width:80px; height:80px; font-size:28px; margin:0;"
+                 th:text="${#strings.substring(user.fullName,0,1)}">J</div>
+            <div>
+              <h2 style="font-size:22px;" th:text="${user.fullName}">Name</h2>
+              <div class="text-muted" th:text="${user.email}">email</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span th:if="${user.location != null}" class="badge badge-neutral">📍 <span th:text="${user.location}"></span></span>
+            <span th:if="${user.phone != null}" class="badge badge-neutral">📞 <span th:text="${user.phone}"></span></span>
+            <span class="badge badge-primary">👤 Job Seeker</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Profile Form -->
+      <div class="card mb-4">
+        <div class="card-header"><h3>Edit Profile</h3></div>
+        <div class="card-body">
+          <form th:action="@{/seeker/profile/update}" method="post">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="fullName" class="form-control" th:value="${user.fullName}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control" th:value="${user.phone}" placeholder="+91 9876543210" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" name="location" class="form-control" th:value="${user.location}" placeholder="City, Country" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Professional Headline</label>
+                <input type="text" name="headline" class="form-control" th:value="${user.headline}" placeholder="e.g. Full Stack Developer" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Skills (comma-separated)</label>
+              <input type="text" name="skills" class="form-control" th:value="${user.skills}" placeholder="Java, Spring Boot, React, MySQL" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bio</label>
+              <textarea name="bio" class="form-control" rows="4" placeholder="Tell recruiters about yourself..."
+                        th:text="${user.bio}"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Resume Upload -->
+      <div class="card">
+        <div class="card-header"><h3>Resume</h3></div>
+        <div class="card-body">
+          <div th:if="${user.resumePath != null}"
+               class="alert alert-success" style="margin-bottom:16px;">
+            ✅ Resume uploaded: <strong th:text="${user.resumePath}"></strong>
+          </div>
+          <div th:if="${user.resumePath == null}"
+               class="alert alert-info" style="margin-bottom:16px;">
+            ⚠️ No resume uploaded yet. Add one to boost your applications!
+          </div>
+          <form th:action="@{/seeker/profile/resume}" method="post" enctype="multipart/form-data">
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+              <input type="file" name="resume" accept=".pdf,.doc,.docx"
+                     style="flex:1; min-width:200px; padding:10px; border:2px dashed var(--neutral-300); border-radius:10px; font-size:14px;" />
+              <button type="submit" class="btn btn-primary">Upload Resume</button>
+            </div>
+            <p class="text-muted" style="margin-top:8px; font-size:12px;">Accepted formats: PDF, DOC, DOCX. Max size: 10MB.</p>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

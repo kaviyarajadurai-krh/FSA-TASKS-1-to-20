@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Browse Jobs')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <!-- Filter Bar -->
+  <form th:action="@{/seeker/jobs}" method="get" class="filter-bar">
+    <div class="filter-group">
+      <label>🔍 Keyword</label>
+      <input type="text" name="keyword" class="form-control" placeholder="Job title, skills..."
+             th:value="${keyword}" />
+    </div>
+    <div class="filter-group">
+      <label>📍 Location</label>
+      <input type="text" name="location" class="form-control" placeholder="City or remote"
+             th:value="${location}" />
+    </div>
+    <div class="filter-group">
+      <label>🏢 Company Type</label>
+      <select name="companyType" class="form-control">
+        <option value="">All Types</option>
+        <option th:each="type : ${companyTypes}"
+                th:value="${type}"
+                th:text="${type.name().replace('_',' ')}"
+                th:selected="${selectedType == type}">
+        </option>
+      </select>
+    </div>
+    <div class="filter-group" style="max-width:140px;">
+      <label>⭐ Max Experience</label>
+      <input type="number" name="experience" class="form-control" placeholder="Years"
+             th:value="${experience}" min="0" max="30" />
+    </div>
+    <div style="display:flex; gap:8px; align-items:flex-end;">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a th:href="@{/seeker/jobs}" class="btn btn-outline">Reset</a>
+    </div>
+  </form>
+
+  <!-- Results Header -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <div>
+      <h2 class="section-title" style="margin-bottom:0;">
+        <span th:if="${keyword != null and !keyword.isEmpty()}" th:text="'Results for &quot;' + ${keyword} + '&quot;'">Jobs</span>
+        <span th:if="${keyword == null or keyword.isEmpty()}">All Jobs</span>
+      </h2>
+      <p class="text-muted" th:text="${jobs.size()} + ' positions found'"></p>
+    </div>
+  </div>
+
+  <!-- Job Grid -->
+  <div th:if="${jobs.isEmpty()}" class="empty-state card">
+    <div class="empty-icon">🔍</div>
+    <h4>No jobs found</h4>
+    <p>Try adjusting your filters to find more opportunities.</p>
+    <a th:href="@{/seeker/jobs}" class="btn btn-primary">Clear Filters</a>
+  </div>
+
+  <div th:if="${!jobs.isEmpty()}"
+       style="display:grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap:16px;"
+       class="stagger-children">
+    <div th:each="job : ${jobs}" class="job-card">
+      <div class="job-card-header">
+        <div class="company-logo" th:text="${#strings.substring(job.companyName,0,1)}">A</div>
+        <div style="flex:1;">
+          <div class="job-title">
+            <a th:href="@{/seeker/jobs/{id}(id=${job.id})}" th:text="${job.title}">Job Title</a>
+          </div>
+          <div class="job-company" th:text="${job.companyName}">Company</div>
+        </div>
+        <span th:replace="~{shared/fragments :: companyBadge(${job.companyType})}"></span>
+      </div>
+
+      <div class="job-meta">
+        <span class="job-meta-item">📍 <span th:text="${job.location}">Location</span></span>
+        <span class="job-meta-item" th:if="${job.experienceRequired != null}">
+          ⭐ <span th:text="${job.experienceRequired} + '+ yrs'">0</span>
+        </span>
+        <span class="job-meta-item" th:if="${job.salaryRange != null}">
+          💰 <span th:text="${job.salaryRange}">—</span>
+        </span>
+        <span class="job-meta-item text-muted">
+          🕒 <span th:text="${#temporals.format(job.postedAt,'dd MMM')}">—</span>
+        </span>
+      </div>
+
+      <div th:if="${job.skillsRequired != null}" class="job-skills">
+        <span th:each="skill : ${#strings.arraySplit(job.skillsRequired,',')}"
+              class="skill-tag"
+              th:text="${#strings.trim(skill)}">Skill</span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+        <a th:href="@{/seeker/jobs/{id}(id=${job.id})}" class="btn btn-primary btn-sm">View & Apply</a>
+        <span class="text-muted" th:text="${job.applications?.size() ?: 0} + ' applicants'"></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

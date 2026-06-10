@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Mentorship Settings')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <div class="main-grid">
+    <aside>
+      <div class="card">
+        <div class="card-body p-0">
+          <ul class="sidebar-nav">
+            <li><a th:href="@{/recruiter/dashboard}"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a th:href="@{/recruiter/jobs}"><span class="nav-icon">📋</span> Manage Jobs</a></li>
+            <li><a th:href="@{/recruiter/mentorship}" class="active"><span class="nav-icon">🎓</span> Mentorship</a></li>
+            <li><a th:href="@{/recruiter/profile}"><span class="nav-icon">👤</span> Profile</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <h2 class="section-title">Mentorship Settings</h2>
+
+      <!-- Toggle Card -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h3>Enable Mentorship</h3>
+          <span th:if="${user.mentorshipEnabled}" class="badge badge-success">● Active</span>
+          <span th:if="${!user.mentorshipEnabled}" class="badge badge-danger">● Disabled</span>
+        </div>
+        <div class="card-body">
+          <p class="text-muted" style="margin-bottom:20px;">
+            Enable mentorship to allow job seekers to book 1-on-1 paid sessions with you. You'll appear in the mentorship marketplace.
+          </p>
+          <form th:action="@{/recruiter/mentorship/settings}" method="post">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+              <div class="form-group">
+                <label class="form-label">Mentorship Status</label>
+                <select name="enabled" class="form-control">
+                  <option value="true" th:selected="${user.mentorshipEnabled}">✅ Enabled</option>
+                  <option value="false" th:selected="${!user.mentorshipEnabled}">❌ Disabled</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Session Fee (₹)</label>
+                <input type="number" name="fee" class="form-control"
+                       th:value="${user.mentorshipFee ?: 999}"
+                       placeholder="e.g. 999" min="0" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Sessions Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Booked Sessions</h3>
+          <span class="badge badge-primary" th:text="${sessions.size()} + ' total'"></span>
+        </div>
+
+        <div th:if="${sessions.isEmpty()}" class="empty-state">
+          <div class="empty-icon">📅</div>
+          <h4>No sessions booked yet</h4>
+          <p>Enable mentorship so seekers can find and book sessions with you.</p>
+        </div>
+
+        <div th:if="${!sessions.isEmpty()}" class="table-wrapper" style="border:none; border-radius:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>Mentee</th>
+                <th>Scheduled</th>
+                <th>Amount</th>
+                <th>Transaction</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="session : ${sessions}">
+                <td>
+                  <div style="font-weight:600;" th:text="${session.mentee.fullName}">Name</div>
+                  <div class="text-muted" th:text="${session.mentee.email}">email</div>
+                </td>
+                <td class="text-muted"
+                    th:text="${#temporals.format(session.scheduledAt,'dd MMM yyyy, hh:mm a')}">—</td>
+                <td style="font-weight:700; color:var(--brand-green);"
+                    th:text="'₹' + ${session.amountPaid}">₹0</td>
+                <td style="font-size:12px; color:var(--neutral-500);"
+                    th:text="${session.paymentTransactionId}">TXN</td>
+                <td><span th:replace="~{shared/fragments :: statusBadge(${session.status})}"></span></td>
+                <td>
+                  <form th:action="@{/recruiter/mentorship/sessions/{id}/status(id=${session.id})}" method="post"
+                        style="display:flex; gap:6px;">
+                    <select name="status" class="form-control" style="width:auto; padding:5px 10px; font-size:13px;">
+                      <option th:each="s : ${statuses}"
+                              th:value="${s}"
+                              th:text="${s.name()}"
+                              th:selected="${session.status == s}">
+                      </option>
+                    </select>
+                    <button type="submit" class="btn btn-outline btn-sm">✓</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

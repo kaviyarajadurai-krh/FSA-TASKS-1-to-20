@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Post Job')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+
+  <div style="max-width:760px; margin:0 auto;">
+    <!-- Breadcrumb -->
+    <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--neutral-500); margin-bottom:20px;">
+      <a th:href="@{/recruiter/jobs}" style="color:var(--brand-blue);">My Jobs</a>
+      <span>›</span>
+      <span th:text="${jobId != null ? 'Edit Job' : 'Post New Job'}">Post Job</span>
+    </div>
+
+    <div class="card animate-up">
+      <div class="card-header">
+        <h3 th:text="${jobId != null ? '✏️ Edit Job Posting' : '➕ Post a New Job'}">Post Job</h3>
+      </div>
+      <div class="card-body">
+        <form th:action="${jobId != null ? '/recruiter/jobs/' + jobId + '/edit' : '/recruiter/jobs/new'}"
+              th:object="${jobDto}" method="post">
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label">Job Title *</label>
+              <input type="text" th:field="*{title}" class="form-control"
+                     placeholder="e.g. Senior Java Developer" />
+              <div style="color:var(--brand-red); font-size:12px; margin-top:4px;"
+                   th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Company Name *</label>
+              <input type="text" th:field="*{companyName}" class="form-control"
+                     placeholder="Acme Technologies" />
+              <div style="color:var(--brand-red); font-size:12px; margin-top:4px;"
+                   th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Company Type *</label>
+              <select th:field="*{companyType}" class="form-control">
+                <option value="">Select company type</option>
+                <option th:each="type : ${companyTypes}"
+                        th:value="${type}"
+                        th:text="${type.name().replace('_',' ')}">
+                </option>
+              </select>
+              <div style="color:var(--brand-red); font-size:12px; margin-top:4px;"
+                   th:if="${#fields.hasErrors('companyType')}" th:errors="*{companyType}"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Location *</label>
+              <input type="text" th:field="*{location}" class="form-control"
+                     placeholder="Bangalore / Remote / Hybrid" />
+              <div style="color:var(--brand-red); font-size:12px; margin-top:4px;"
+                   th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Salary Range</label>
+              <input type="text" th:field="*{salaryRange}" class="form-control"
+                     placeholder="e.g. ₹8L - ₹15L per annum" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Experience Required (years)</label>
+              <input type="number" th:field="*{experienceRequired}" class="form-control"
+                     placeholder="0" min="0" max="30" />
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label">Skills Required (comma-separated)</label>
+              <input type="text" th:field="*{skillsRequired}" class="form-control"
+                     placeholder="Java, Spring Boot, MySQL, React" />
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label">Job Description *</label>
+              <textarea th:field="*{description}" class="form-control" rows="8"
+                        placeholder="Describe the role, responsibilities, and what you are looking for in a candidate..."
+                        style="min-height:200px;"></textarea>
+              <div style="color:var(--brand-red); font-size:12px; margin-top:4px;"
+                   th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; padding-top:8px;">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <span th:text="${jobId != null ? '💾 Save Changes' : '🚀 Publish Job'}">Publish</span>
+            </button>
+            <a th:href="@{/recruiter/jobs}" class="btn btn-outline btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

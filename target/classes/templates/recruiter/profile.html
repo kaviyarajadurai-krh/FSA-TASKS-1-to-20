@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Recruiter Profile')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <div class="main-grid">
+    <aside>
+      <div class="card">
+        <div class="card-body p-0">
+          <ul class="sidebar-nav">
+            <li><a th:href="@{/recruiter/dashboard}"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a th:href="@{/recruiter/jobs}"><span class="nav-icon">📋</span> Manage Jobs</a></li>
+            <li><a th:href="@{/recruiter/mentorship}"><span class="nav-icon">🎓</span> Mentorship</a></li>
+            <li><a th:href="@{/recruiter/profile}" class="active"><span class="nav-icon">👤</span> Profile</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="card mb-4">
+        <div class="profile-card-banner" style="background:linear-gradient(135deg,#063970,#0A66C2);"></div>
+        <div class="card-body" style="padding-top:0;">
+          <div style="display:flex; align-items:flex-end; gap:16px; margin-top:-34px; margin-bottom:16px;">
+            <div class="profile-avatar" style="width:80px; height:80px; font-size:28px; margin:0;"
+                 th:text="${#strings.substring(user.fullName,0,1)}">R</div>
+            <div>
+              <h2 style="font-size:22px;" th:text="${user.fullName}">Name</h2>
+              <div class="text-muted" th:text="${user.companyName}">Company</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <span class="badge badge-primary">🏢 Recruiter</span>
+            <span th:if="${user.mentorshipEnabled}" class="badge badge-success">🎓 Mentor</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Edit Profile</h3></div>
+        <div class="card-body">
+          <form th:action="@{/recruiter/profile/update}" method="post">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="fullName" class="form-control" th:value="${user.fullName}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Company Name</label>
+                <input type="text" name="companyName" class="form-control" th:value="${user.companyName}" placeholder="Your company" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control" th:value="${user.phone}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <input type="text" name="location" class="form-control" th:value="${user.location}" />
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label">Professional Headline</label>
+                <input type="text" name="headline" class="form-control" th:value="${user.headline}" placeholder="e.g. Senior HR Manager at Acme Corp" />
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label">Skills / Expertise (for Mentorship)</label>
+                <input type="text" name="skills" class="form-control" th:value="${user.skills}" placeholder="Leadership, Java, System Design" />
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label class="form-label">Bio</label>
+                <textarea name="bio" class="form-control" rows="4" th:text="${user.bio}" placeholder="Tell candidates and mentees about your experience..."></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

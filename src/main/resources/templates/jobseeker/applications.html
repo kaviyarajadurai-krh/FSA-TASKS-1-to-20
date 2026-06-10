@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('My Applications')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <div class="main-grid">
+    <aside>
+      <div class="card">
+        <div class="card-body p-0">
+          <ul class="sidebar-nav">
+            <li><a th:href="@{/seeker/dashboard}"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a th:href="@{/seeker/jobs}"><span class="nav-icon">💼</span> Browse Jobs</a></li>
+            <li><a th:href="@{/seeker/applications}" class="active"><span class="nav-icon">📄</span> My Applications</a></li>
+            <li><a th:href="@{/seeker/mentorship}"><span class="nav-icon">🎓</span> Mentorship</a></li>
+            <li><a th:href="@{/seeker/profile}"><span class="nav-icon">👤</span> Profile</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+          <h2 class="section-title" style="margin-bottom:0;">My Applications</h2>
+          <p class="text-muted" th:text="${applications.size()} + ' total applications'"></p>
+        </div>
+      </div>
+
+      <div th:if="${applications.isEmpty()}" class="empty-state card">
+        <div class="empty-icon">📭</div>
+        <h4>No applications yet</h4>
+        <p>Start browsing jobs and apply to the ones that interest you!</p>
+        <a th:href="@{/seeker/jobs}" class="btn btn-primary">Browse Jobs</a>
+      </div>
+
+      <div th:if="${!applications.isEmpty()}" style="display:flex; flex-direction:column; gap:12px;" class="stagger-children">
+        <div th:each="app : ${applications}" class="card">
+          <div class="card-body" style="display:flex; gap:16px; align-items:flex-start;">
+            <div class="company-logo" th:text="${#strings.substring(app.job.companyName,0,1)}">A</div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <div style="font-weight:700; font-size:16px;" th:text="${app.job.title}">Title</div>
+                  <div class="text-muted" th:text="${app.job.companyName}">Company</div>
+                </div>
+                <span th:replace="~{shared/fragments :: statusBadge(${app.status})}"></span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                <span class="badge badge-neutral">📍 <span th:text="${app.job.location}"></span></span>
+                <span th:replace="~{shared/fragments :: companyBadge(${app.job.companyType})}"></span>
+                <span class="badge badge-neutral">🕒 Applied <span th:text="${#temporals.format(app.appliedAt,'dd MMM yyyy')}"></span></span>
+              </div>
+              <div th:if="${app.coverLetter != null and !app.coverLetter.isEmpty()}"
+                   style="margin-top:12px; padding:12px; background:var(--neutral-50); border-radius:8px; border-left:3px solid var(--brand-blue);">
+                <div style="font-size:12px; font-weight:600; color:var(--neutral-600); margin-bottom:4px;">YOUR COVER LETTER</div>
+                <div style="font-size:13px; color:var(--neutral-700);" th:text="${app.coverLetter}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

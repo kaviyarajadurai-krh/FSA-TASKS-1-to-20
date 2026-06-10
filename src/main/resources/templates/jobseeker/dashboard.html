@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{shared/fragments :: head('Dashboard')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <div class="main-grid-3">
+
+    <!-- ── LEFT: Profile Card ── -->
+    <aside>
+      <div class="profile-card mb-4">
+        <div class="profile-card-banner"></div>
+        <div class="profile-card-body">
+          <div class="profile-avatar" th:text="${#strings.substring(user.fullName,0,1)}">J</div>
+          <div class="profile-name" th:text="${user.fullName}">John Doe</div>
+          <div class="profile-headline" th:text="${user.headline ?: 'Add your headline'}">Software Engineer</div>
+          <a th:href="@{/seeker/profile}" class="btn btn-outline btn-sm btn-full mb-3">Edit Profile</a>
+          <div class="profile-stats">
+            <div class="profile-stat-row">
+              <span class="profile-stat-label">Applications sent</span>
+              <span class="profile-stat-value" th:text="${totalApplications}">0</span>
+            </div>
+            <div class="profile-stat-row">
+              <span class="profile-stat-label">Profile views</span>
+              <span class="profile-stat-value">—</span>
+            </div>
+            <div class="profile-stat-row">
+              <span class="profile-stat-label">Resume</span>
+              <span class="profile-stat-value" th:text="${user.resumePath != null ? '✅ Uploaded' : '⚠️ Missing'}">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-0">
+          <ul class="sidebar-nav">
+            <li><a th:href="@{/seeker/dashboard}" class="active"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a th:href="@{/seeker/jobs}"><span class="nav-icon">💼</span> Browse Jobs</a></li>
+            <li><a th:href="@{/seeker/applications}"><span class="nav-icon">📄</span> My Applications</a></li>
+            <li><a th:href="@{/seeker/mentorship}"><span class="nav-icon">🎓</span> Mentorship</a></li>
+            <li><a th:href="@{/seeker/profile}"><span class="nav-icon">👤</span> Profile</a></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── CENTER: Main Content ── -->
+    <main>
+      <!-- Stat Cards -->
+      <div class="stat-cards stagger-children">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-blue">💼</div>
+          <div class="stat-number" th:text="${totalApplications}">0</div>
+          <div class="stat-label">Applications Sent</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-green">✅</div>
+          <div class="stat-number"
+               th:text="${#lists.size(myApplications.?[status.name() == 'SHORTLISTED'])}">0</div>
+          <div class="stat-label">Shortlisted</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-orange">⏳</div>
+          <div class="stat-number"
+               th:text="${#lists.size(myApplications.?[status.name() == 'PENDING'])}">0</div>
+          <div class="stat-label">Pending Review</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon-red">🏆</div>
+          <div class="stat-number"
+               th:text="${#lists.size(myApplications.?[status.name() == 'HIRED'])}">0</div>
+          <div class="stat-label">Offers Received</div>
+        </div>
+      </div>
+
+      <!-- Recent Applications -->
+      <div class="card mb-4">
+        <div class="card-header">
+          <h3>Recent Applications</h3>
+          <a th:href="@{/seeker/applications}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div th:if="${myApplications.isEmpty()}" class="empty-state">
+          <div class="empty-icon">📭</div>
+          <h4>No applications yet</h4>
+          <p>Start applying to jobs that match your skills!</p>
+          <a th:href="@{/seeker/jobs}" class="btn btn-primary">Browse Jobs</a>
+        </div>
+        <div th:if="${!myApplications.isEmpty()}" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Type</th>
+                <th>Applied</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="app, iter : ${myApplications}" th:if="${iter.index < 5}">
+                <td style="font-weight:600" th:text="${app.job.title}">—</td>
+                <td th:text="${app.job.companyName}">—</td>
+                <td><span th:replace="~{shared/fragments :: companyBadge(${app.job.companyType})}"></span></td>
+                <td class="text-muted" th:text="${#temporals.format(app.appliedAt,'dd MMM yyyy')}">—</td>
+                <td><span th:replace="~{shared/fragments :: statusBadge(${app.status})}"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- ── RIGHT: Latest Jobs ── -->
+    <aside>
+      <div class="card">
+        <div class="card-header">
+          <h3>Latest Jobs</h3>
+          <a th:href="@{/seeker/jobs}" class="text-sm text-blue">See all</a>
+        </div>
+        <div class="card-body" style="padding: 12px 16px;">
+          <div th:if="${latestJobs.isEmpty()}" class="text-muted" style="padding: 16px 0; text-align:center;">No jobs yet</div>
+          <div th:each="job, iter : ${latestJobs}"
+               style="padding: 12px 0; border-bottom: 1px solid var(--neutral-100);"
+               th:classappend="${iter.last} ? 'border-0' : ''">
+            <div style="font-weight:600; font-size:14px; margin-bottom:2px;">
+              <a th:href="@{/seeker/jobs/{id}(id=${job.id})}" th:text="${job.title}">Job Title</a>
+            </div>
+            <div style="font-size:13px; color:var(--neutral-600);" th:text="${job.companyName}">Company</div>
+            <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+              <span class="badge badge-neutral" style="font-size:11px;" th:text="'📍 ' + ${job.location}"></span>
+              <span th:replace="~{shared/fragments :: companyBadge(${job.companyType})}"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+</body>
+</html>

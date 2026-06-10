@@ -1,0 +1,114 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<nav th:fragment="navbar" class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="navbar-brand">
+      <div class="logo-icon">JP</div>
+      JobPortal
+    </a>
+    <div class="navbar-search">
+      <div class="navbar-search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search jobs, skills, companies..." id="globalSearch" />
+      </div>
+    </div>
+    <ul class="navbar-nav">
+      <li>
+        <a href="/" th:classappend="${currentURI == '/'} ? 'active' : ''">
+          <span class="nav-icon">🏠</span><span>Home</span>
+        </a>
+      </li>
+      <li sec:authorize="hasAuthority('ROLE_JOB_SEEKER')">
+        <a th:href="@{/seeker/jobs}" th:classappend="${currentURI.startsWith('/seeker/jobs')} ? 'active' : ''">
+          <span class="nav-icon">💼</span><span>Jobs</span>
+        </a>
+      </li>
+      <li sec:authorize="hasAuthority('ROLE_JOB_SEEKER')">
+        <a th:href="@{/seeker/mentorship}" th:classappend="${currentURI.startsWith('/seeker/mentorship')} ? 'active' : ''">
+          <span class="nav-icon">🎓</span><span>Mentors</span>
+        </a>
+      </li>
+      <li sec:authorize="hasAuthority('ROLE_RECRUITER')">
+        <a th:href="@{/recruiter/jobs}" th:classappend="${currentURI.startsWith('/recruiter/jobs')} ? 'active' : ''">
+          <span class="nav-icon">📋</span><span>My Jobs</span>
+        </a>
+      </li>
+      <li sec:authorize="hasAuthority('ROLE_RECRUITER')">
+        <a th:href="@{/recruiter/mentorship}" th:classappend="${currentURI.startsWith('/recruiter/mentorship')} ? 'active' : ''">
+          <span class="nav-icon">🎓</span><span>Mentorship</span>
+        </a>
+      </li>
+      <li sec:authorize="hasAuthority('ROLE_RECRUITER')">
+        <a th:href="@{/recruiter/dashboard}" th:classappend="${currentURI.contains('dashboard')} ? 'active' : ''">
+          <span class="nav-icon">📊</span><span>Dashboard</span>
+        </a>
+      </li>
+      <li sec:authorize="hasAuthority('ROLE_JOB_SEEKER')">
+        <a th:href="@{/seeker/dashboard}" th:classappend="${currentURI.contains('dashboard')} ? 'active' : ''">
+          <span class="nav-icon">📊</span><span>Dashboard</span>
+        </a>
+      </li>
+      <li sec:authorize="hasAuthority('ROLE_RECRUITER')">
+        <a th:href="@{/recruiter/profile}">
+          <span class="nav-icon">👤</span><span>Profile</span>
+        </a>
+      </li>
+      <li sec:authorize="hasAuthority('ROLE_JOB_SEEKER')">
+        <a th:href="@{/seeker/profile}">
+          <span class="nav-icon">👤</span><span>Profile</span>
+        </a>
+      </li>
+      <li sec:authorize="isAuthenticated()">
+        <a th:href="@{/auth/logout}">
+          <span class="nav-icon">🚪</span><span>Logout</span>
+        </a>
+      </li>
+      <li sec:authorize="isAnonymous()">
+        <a th:href="@{/auth/login}">
+          <span class="nav-icon">🔑</span><span>Login</span>
+        </a>
+      </li>
+      <li sec:authorize="isAnonymous()">
+        <a th:href="@{/auth/register}">
+          <span class="nav-icon">✨</span><span>Register</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<head th:fragment="head(title)">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${title} + ' | JobPortal'">JobPortal</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+
+<div th:fragment="flash">
+  <div th:if="${successMessage}" class="alert alert-success animate-fade">
+    ✅ <span th:text="${successMessage}"></span>
+  </div>
+  <div th:if="${errorMessage}" class="alert alert-error animate-fade">
+    ❌ <span th:text="${errorMessage}"></span>
+  </div>
+  <div th:if="${param.error}" class="alert alert-error animate-fade">
+    ❌ Invalid email or password. Please try again.
+  </div>
+  <div th:if="${param.logout}" class="alert alert-info animate-fade">
+    👋 You have been logged out successfully.
+  </div>
+</div>
+
+<span th:fragment="companyBadge(type)" class="badge"
+      th:classappend="${type != null and type.name() == 'IT'} ? 'badge-it' : (${type != null and type.name() == 'PRODUCT_BASED'} ? 'badge-product' : (${type != null and type.name() == 'MNC'} ? 'badge-mnc' : 'badge-startup'))"
+      th:text="${type != null} ? ${type.name().replace('_',' ')} : ''">
+</span>
+
+<span th:fragment="statusBadge(status)" class="badge"
+      th:classappend="${status != null and status.name() == 'PENDING'} ? 'badge-warning' : (${status != null and status.name() == 'SHORTLISTED'} ? 'badge-primary' : (${status != null and status.name() == 'HIRED'} ? 'badge-success' : 'badge-danger'))"
+      th:text="${status}">
+</span>
+
+</html>

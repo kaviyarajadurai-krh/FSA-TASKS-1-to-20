@@ -1,0 +1,47 @@
+package com.jobportal.entity;
+
+import com.jobportal.enums.MentorshipStatus;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "mentorship_sessions")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class MentorshipSession {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    private MentorshipStatus status = MentorshipStatus.PENDING;
+
+    private Double amountPaid;
+
+    private String paymentTransactionId;  // mock payment reference
+
+    @Column(length = 1000)
+    private String notes;
+
+    private LocalDateTime scheduledAt;
+
+    @CreationTimestamp
+    private LocalDateTime bookedAt;
+
+    // ORM: Many sessions belong to one mentor (recruiter)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mentor_id", nullable = false)
+    private User mentor;
+
+    // ORM: Many sessions belong to one mentee (job seeker)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mentee_id", nullable = false)
+    private User mentee;
+}

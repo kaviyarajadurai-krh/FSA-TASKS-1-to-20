@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Mentorship')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <div class="main-grid">
+    <aside>
+      <div class="card">
+        <div class="card-body p-0">
+          <ul class="sidebar-nav">
+            <li><a th:href="@{/seeker/dashboard}"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a th:href="@{/seeker/jobs}"><span class="nav-icon">💼</span> Browse Jobs</a></li>
+            <li><a th:href="@{/seeker/applications}"><span class="nav-icon">📄</span> My Applications</a></li>
+            <li><a th:href="@{/seeker/mentorship}" class="active"><span class="nav-icon">🎓</span> Mentorship</a></li>
+            <li><a th:href="@{/seeker/profile}"><span class="nav-icon">👤</span> Profile</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- My Sessions Summary -->
+      <div class="card mt-3">
+        <div class="card-header"><h3>My Sessions</h3></div>
+        <div class="card-body">
+          <div style="font-size:28px; font-weight:800;" th:text="${mySessions.size()}">0</div>
+          <div class="text-muted">sessions booked</div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <h2 class="section-title">Available Mentors</h2>
+      <p class="section-subtitle">Book a 1-on-1 paid session with industry experts</p>
+
+      <div th:if="${mentors.isEmpty()}" class="empty-state card">
+        <div class="empty-icon">🎓</div>
+        <h4>No mentors available yet</h4>
+        <p>Mentors will appear here once recruiters enable mentorship sessions.</p>
+      </div>
+
+      <div th:if="${!mentors.isEmpty()}"
+           style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:16px;"
+           class="stagger-children">
+
+        <div th:each="mentor : ${mentors}" class="card" style="overflow:visible;">
+          <div style="padding:24px;">
+            <!-- Mentor Header -->
+            <div style="display:flex; gap:14px; align-items:flex-start; margin-bottom:16px;">
+              <div class="profile-avatar" style="width:56px; height:56px; font-size:20px; margin:0; flex-shrink:0;"
+                   th:text="${#strings.substring(mentor.fullName,0,1)}">M</div>
+              <div>
+                <div style="font-weight:700; font-size:16px;" th:text="${mentor.fullName}">Name</div>
+                <div class="text-muted" th:text="${mentor.companyName}">Company</div>
+                <div th:if="${mentor.headline != null}"
+                     style="font-size:13px; color:var(--neutral-700); margin-top:2px;"
+                     th:text="${mentor.headline}">Headline</div>
+              </div>
+            </div>
+
+            <div th:if="${mentor.bio != null}"
+                 style="font-size:13px; color:var(--neutral-600); margin-bottom:14px; line-height:1.6;"
+                 th:text="${mentor.bio}">Bio</div>
+
+            <div th:if="${mentor.skills != null}" style="margin-bottom:14px;">
+              <div class="job-skills">
+                <span th:each="skill : ${#strings.arraySplit(mentor.skills,',')}"
+                      class="skill-tag" style="font-size:11px;"
+                      th:text="${#strings.trim(skill)}">Skill</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Pricing & Book -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+              <div>
+                <div style="font-size:22px; font-weight:800; color:var(--brand-green);"
+                     th:text="'₹' + ${mentor.mentorshipFee}">₹999</div>
+                <div style="font-size:11px; color:var(--neutral-500);">per session</div>
+              </div>
+              <button onclick="openBookingModal(this)"
+                      th:data-mentor-id="${mentor.id}"
+                      th:data-mentor-name="${mentor.fullName}"
+                      th:data-mentor-fee="${mentor.mentorshipFee}"
+                      class="btn btn-success">
+                📅 Book Now
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- My Booked Sessions -->
+      <div th:if="${!mySessions.isEmpty()}" style="margin-top:32px;">
+        <h2 class="section-title">My Booked Sessions</h2>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div th:each="session : ${mySessions}" class="card">
+            <div class="card-body" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div style="display:flex; gap:12px; align-items:center;">
+                <div class="profile-avatar" style="width:44px; height:44px; font-size:16px; margin:0;"
+                     th:text="${#strings.substring(session.mentor.fullName,0,1)}">M</div>
+                <div>
+                  <div style="font-weight:600;" th:text="${session.mentor.fullName}">Mentor</div>
+                  <div class="text-muted" th:text="${session.mentor.companyName}">Company</div>
+                  <div style="font-size:12px; color:var(--neutral-500);"
+                       th:text="'📅 ' + ${#temporals.format(session.scheduledAt,'dd MMM yyyy, hh:mm a')}"></div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span th:replace="~{shared/fragments :: statusBadge(${session.status})}"></span>
+                <div style="font-size:13px; font-weight:600; color:var(--brand-green); margin-top:6px;"
+                     th:text="'₹' + ${session.amountPaid} + ' paid'"></div>
+                <div style="font-size:11px; color:var(--neutral-500);"
+                     th:text="'TXN: ' + ${session.paymentTransactionId}"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Booking Modal -->
+<div id="bookingModal" class="modal-overlay" style="display:none;"
+     onclick="if(event.target===this) this.style.display='none'">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3 class="modal-title">Book a Session</h3>
+      <span class="modal-close" onclick="document.getElementById('bookingModal').style.display='none'">✕</span>
+    </div>
+    <p id="modalSubtitle" class="text-muted" style="margin-bottom:20px;"></p>
+
+    <form id="bookingForm" method="post">
+      <div class="form-group">
+        <label class="form-label">Preferred Date & Time</label>
+        <input type="datetime-local" name="scheduledAt" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes (Optional)</label>
+        <textarea name="notes" class="form-control" rows="3"
+                  placeholder="What topics would you like to discuss?"></textarea>
+      </div>
+
+      <div style="background:var(--neutral-50); border-radius:10px; padding:14px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:6px;">
+          <span class="text-muted">Session Fee</span>
+          <span id="modalFee" style="font-weight:700; color:var(--brand-green);">₹0</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:14px;">
+          <span class="text-muted">Payment</span>
+          <span style="font-weight:600; color:var(--brand-blue);">Mock Payment ✓</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="btn btn-success" style="flex:1;">💳 Confirm & Pay</button>
+        <button type="button" class="btn btn-outline"
+                onclick="document.getElementById('bookingModal').style.display='none'">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openBookingModal(btn) {
+  const mentorId = btn.getAttribute('data-mentor-id');
+  const mentorName = btn.getAttribute('data-mentor-name');
+  const fee = btn.getAttribute('data-mentor-fee');
+  document.getElementById('modalSubtitle').textContent = 'with ' + mentorName;
+  document.getElementById('modalFee').textContent = '₹' + fee;
+  document.getElementById('bookingForm').action = '/seeker/mentorship/book/' + mentorId;
+  document.getElementById('bookingModal').style.display = 'flex';
+}
+</script>
+
+</body>
+</html>

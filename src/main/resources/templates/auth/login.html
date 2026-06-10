@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Login')}"></head>
+<body style="background: linear-gradient(135deg, #063970 0%, #0A66C2 60%, #1da1f2 100%); min-height: 100vh; display: flex; flex-direction: column;">
+
+<style>
+  .auth-page {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+  .auth-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 880px;
+    width: 100%;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: fadeInUp 0.5s ease;
+  }
+  .auth-left {
+    background: linear-gradient(160deg, #063970, #0A66C2);
+    padding: 48px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: white;
+  }
+  .auth-left .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; }
+  .auth-left .brand .logo { width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 900; }
+  .auth-left .brand-name { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; font-weight: 800; }
+  .auth-left h2 { font-size: 30px; font-weight: 800; margin-bottom: 16px; line-height: 1.25; }
+  .auth-left p { opacity: 0.85; font-size: 15px; line-height: 1.7; margin-bottom: 32px; }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .feature-list li { display: flex; align-items: center; gap: 12px; font-size: 14px; opacity: 0.9; }
+  .feature-list li .icon { width: 32px; height: 32px; background: rgba(255,255,255,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+
+  .auth-right { padding: 48px 40px; display: flex; flex-direction: column; justify-content: center; }
+  .auth-right h3 { font-size: 26px; font-weight: 800; margin-bottom: 6px; color: #0D1B25; }
+  .auth-right .sub { font-size: 14px; color: #56687A; margin-bottom: 28px; }
+  .form-control-lg { padding: 13px 16px; font-size: 15px; }
+  .divider-text { text-align: center; position: relative; margin: 20px 0; font-size: 13px; color: #9EA6B2; }
+  .divider-text::before, .divider-text::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: #E4E6EB; }
+  .divider-text::before { left: 0; }
+  .divider-text::after { right: 0; }
+  .register-prompt { text-align: center; margin-top: 20px; font-size: 14px; color: #56687A; }
+  .register-prompt a { color: #0A66C2; font-weight: 600; }
+  @media (max-width: 700px) {
+    .auth-container { grid-template-columns: 1fr; }
+    .auth-left { display: none; }
+    .auth-right { padding: 36px 28px; }
+  }
+</style>
+
+<div class="auth-page">
+  <div class="auth-container">
+    <!-- Left Panel -->
+    <div class="auth-left">
+      <div class="brand">
+        <div class="logo">JP</div>
+        <span class="brand-name">JobPortal</span>
+      </div>
+      <h2>Connect. Apply. Grow.</h2>
+      <p>Your launchpad to a career that matters — find the right job, the right mentor, and the right opportunity.</p>
+      <ul class="feature-list">
+        <li><div class="icon">💼</div> Browse thousands of jobs across all sectors</li>
+        <li><div class="icon">🎓</div> Book 1-on-1 mentorship sessions</li>
+        <li><div class="icon">📊</div> Track your application status in real time</li>
+        <li><div class="icon">🔍</div> Smart filters by skills, location & company type</li>
+      </ul>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="auth-right">
+      <h3>Welcome back</h3>
+      <p class="sub">Sign in to your account to continue</p>
+
+      <div th:replace="~{shared/fragments :: flash}"></div>
+
+      <form th:action="@{/auth/login}" method="post">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control form-control-lg"
+                 placeholder="you@example.com" required autofocus />
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex; justify-content:space-between;">
+            Password
+            <a href="#" style="font-size:13px; font-weight:500;">Forgot password?</a>
+          </label>
+          <input type="password" name="password" class="form-control form-control-lg"
+                 placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg" style="border-radius: 10px;">
+          Sign In →
+        </button>
+      </form>
+
+      <div class="divider-text">or</div>
+
+      <div class="register-prompt">
+        Don't have an account?
+        <a th:href="@{/auth/register}">Create one — it's free</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Applicants')}"></head>
+<body>
+
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+
+<div class="page-container">
+  <div th:replace="~{shared/fragments :: flash}"></div>
+
+  <!-- Breadcrumb -->
+  <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--neutral-500); margin-bottom:16px;">
+    <a th:href="@{/recruiter/jobs}" style="color:var(--brand-blue);">My Jobs</a>
+    <span>›</span>
+    <span th:text="${job.title}">Job</span>
+    <span>›</span>
+    <span>Applicants</span>
+  </div>
+
+  <!-- Job Summary Banner -->
+  <div class="card mb-4">
+    <div class="card-body" style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+      <div class="company-logo" style="width:56px; height:56px; font-size:22px;"
+           th:text="${#strings.substring(job.companyName,0,1)}">A</div>
+      <div style="flex:1;">
+        <h2 style="font-size:20px; margin-bottom:4px;" th:text="${job.title}">Job Title</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-neutral" th:text="'🏢 ' + ${job.companyName}"></span>
+          <span class="badge badge-neutral" th:text="'📍 ' + ${job.location}"></span>
+          <span th:replace="~{shared/fragments :: companyBadge(${job.companyType})}"></span>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:32px; font-weight:800; color:var(--brand-blue);"
+             th:text="${applications.size()}">0</div>
+        <div class="text-muted">total applicants</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Applicants -->
+  <div th:if="${applications.isEmpty()}" class="empty-state card">
+    <div class="empty-icon">👥</div>
+    <h4>No applicants yet</h4>
+    <p>Applications will appear here once candidates start applying.</p>
+  </div>
+
+  <div th:if="${!applications.isEmpty()}"
+       style="display:flex; flex-direction:column; gap:12px;" class="stagger-children">
+    <div th:each="app : ${applications}" class="card">
+      <div class="card-body">
+        <div style="display:flex; gap:16px; align-items:flex-start;">
+          <div class="profile-avatar" style="width:52px; height:52px; font-size:18px; margin:0; flex-shrink:0;"
+               th:text="${#strings.substring(app.applicant.fullName,0,1)}">A</div>
+          <div style="flex:1;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div>
+                <div style="font-weight:700; font-size:16px;" th:text="${app.applicant.fullName}">Name</div>
+                <div class="text-muted" th:text="${app.applicant.email}">email</div>
+              </div>
+              <span th:replace="~{shared/fragments :: statusBadge(${app.status})}"></span>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <span th:if="${app.applicant.location != null}" class="badge badge-neutral">
+                📍 <span th:text="${app.applicant.location}"></span>
+              </span>
+              <span th:if="${app.applicant.headline != null}" class="badge badge-neutral">
+                💼 <span th:text="${app.applicant.headline}"></span>
+              </span>
+              <span class="badge badge-neutral">
+                🕒 Applied <span th:text="${#temporals.format(app.appliedAt,'dd MMM yyyy')}"></span>
+              </span>
+              <span th:if="${app.applicant.resumePath != null}" class="badge badge-success">📄 Resume Available</span>
+            </div>
+
+            <div th:if="${app.applicant.skills != null}" style="margin-bottom:10px;">
+              <div class="job-skills">
+                <span th:each="skill : ${#strings.arraySplit(app.applicant.skills,',')}"
+                      class="skill-tag" style="font-size:11px;"
+                      th:text="${#strings.trim(skill)}">Skill</span>
+              </div>
+            </div>
+
+            <div th:if="${app.coverLetter != null and !app.coverLetter.isEmpty()}"
+                 style="margin-bottom:12px; padding:12px; background:var(--neutral-50); border-radius:8px; border-left:3px solid var(--brand-blue);">
+              <div style="font-size:11px; font-weight:700; color:var(--neutral-500); margin-bottom:4px; text-transform:uppercase; letter-spacing:.04em;">Cover Letter</div>
+              <div style="font-size:13px; color:var(--neutral-700);" th:text="${app.coverLetter}"></div>
+            </div>
+
+            <!-- Status Update -->
+            <form th:action="@{/recruiter/applications/{id}/status(id=${app.id})}" method="post"
+                  style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <input type="hidden" name="jobId" th:value="${job.id}" />
+              <select name="status" class="form-control" style="width:auto; padding:6px 12px;">
+                <option th:each="s : ${statuses}"
+                        th:value="${s}"
+                        th:text="${s.name()}"
+                        th:selected="${app.status == s}">
+                </option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

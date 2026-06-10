@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{shared/fragments :: head('Error')}"></head>
+<body>
+<nav th:replace="~{shared/fragments :: navbar}"></nav>
+<div class="page-container" style="max-width:600px; text-align:center; padding-top:80px;">
+  <div style="font-size:72px; margin-bottom:20px;">⚠️</div>
+  <h1 style="font-size:28px; margin-bottom:10px;" th:text="${errorTitle ?: 'Something went wrong'}">Error</h1>
+  <p class="text-muted" style="font-size:16px; margin-bottom:28px;"
+     th:text="${errorMessage ?: 'An unexpected error occurred.'}">message</p>
+  <a href="/" class="btn btn-primary btn-lg">← Back to Home</a>
+</div>
+</body>
+</html>
